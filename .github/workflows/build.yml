@@ -1,4 +1,4 @@
-name: Build All The Armies
+name: Build Unstableunits
 
 on:
   push:
@@ -23,11 +23,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.1'
-      - name: Build mod
+      - name: Build Unstableunits
         run: gradle build --no-daemon
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: All-The-Armies-Fabric-26.2
+          name: Unstableunits-Fabric-26.2
           path: build/libs/*.jar
           if-no-files-found: error
