@@ -1,25 +1,24 @@
 package com.allthearmies.command;
 
+import com.allthearmies.entity.ModEntities;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public final class ArmyCommands {
-    private static final Identifier TEMPORARY_GUARDIAN =
-            Identifier.fromNamespaceAndPath("minecraft", "iron_golem");
-
     private ArmyCommands() {}
 
     public static void register() {
@@ -29,7 +28,7 @@ public final class ArmyCommands {
                     context.getSource().sendSuccess(() -> Component.literal(
                         "Unstableunits: /unstableunits summon <null|general|commander|wraith> <amount>; " +
                         "or /unstableunits named <elytra|spoke|jamato|slicee|shelldon|all>. " +
-                        "There is no unit-count limit; named characters remain unique."
+                        "There is no unit-count limit."
                     ), false);
                     return 1;
                 }))
@@ -85,47 +84,62 @@ public final class ArmyCommands {
         };
         if (normalized.equals("all")) {
             int total = 0;
-            for (String[] entry : named) total += summonOneNamed(player, entry[0], entry[1]);
+            for (String[] entry : named) total += summonOneNamed(player, entry[1]);
             player.sendSystemMessage(Component.literal("Named Null characters summoned: " + total + " of 5."));
             return total;
         }
         for (String[] entry : named) {
-            if (entry[0].equals(normalized)) return summonOneNamed(player, entry[0], entry[1]);
+            if (entry[0].equals(normalized)) return summonOneNamed(player, entry[1]);
         }
         player.sendSystemMessage(Component.literal("Named characters: elytra, spoke, jamato, slicee, shelldon, all."));
         return 0;
     }
 
-    private static int summonOneNamed(ServerPlayer player, String key, String name) {
+    private static int summonOneNamed(ServerPlayer player, String name) {
         if (hasNamedEntity((ServerLevel) player.level(), name)) {
             player.sendSystemMessage(Component.literal(name + " already exists in this dimension (only one at a time)."));
             return 0;
         }
-        Entity entity = createGuardian(player, name);
-        if (entity == null) return 0;
-        return 1;
+        return createSoldier(player, name) == null ? 0 : 1;
     }
 
     private static int spawn(ServerPlayer player, String name, int amount) {
         int spawned = 0;
         for (int i = 0; i < amount; i++) {
-            Entity entity = createGuardian(player, name);
-            if (entity != null) spawned++;
+            if (createSoldier(player, name) != null) spawned++;
         }
         return spawned;
     }
 
-    private static Entity createGuardian(ServerPlayer player, String name) {
+    public static void summonFromTotem(ServerPlayer player) {
+        Entity entity = createSoldier(player, "Null");
+        player.sendSystemMessage(Component.literal(entity == null
+                ? "The Totem of Null could not find a safe place to summon a soldier."
+                : "The Totem of Null calls a Null soldier to your side."));
+    }
+
+    private static Entity createSoldier(ServerPlayer player, String name) {
         ServerLevel level = (ServerLevel) player.level();
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(TEMPORARY_GUARDIAN)
-            .orElseThrow(() -> new IllegalStateException("Missing temporary guardian entity type"))
-            .value();
         BlockPos origin = player.blockPosition().relative(player.getDirection(), 3);
         double angle = Math.random() * Math.PI * 2.0;
-        Entity entity = type.create(level, EntitySpawnReason.TRIGGERED);
+        Zombie entity = ModEntities.NULL_SOLDIER.create(level, EntitySpawnReason.TRIGGERED);
         if (entity == null) return null;
+
         entity.setCustomName(Component.literal(name));
         entity.setCustomNameVisible(true);
+        entity.setPersistenceRequired();
+        entity.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+        entity.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+        entity.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
+        entity.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
+        entity.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
+        entity.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        entity.setDropChance(EquipmentSlot.HEAD, 0.0F);
+        entity.setDropChance(EquipmentSlot.CHEST, 0.0F);
+        entity.setDropChance(EquipmentSlot.LEGS, 0.0F);
+        entity.setDropChance(EquipmentSlot.FEET, 0.0F);
+        entity.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        entity.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
         entity.setPos(origin.getX() + Math.cos(angle) * 2.5 + 0.5, origin.getY(), origin.getZ() + Math.sin(angle) * 2.5 + 0.5);
         entity.setYRot(player.getYRot());
         return level.addFreshEntity(entity) ? entity : null;
