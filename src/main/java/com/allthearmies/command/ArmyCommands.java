@@ -122,7 +122,7 @@ public final class ArmyCommands {
     }
 
     private static Entity createGuardian(ServerPlayer player, String name) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = (ServerLevel) player.level();
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(TEMPORARY_GUARDIAN)
             .orElseThrow(() -> new IllegalStateException("Missing temporary guardian entity type"))
             .value();
