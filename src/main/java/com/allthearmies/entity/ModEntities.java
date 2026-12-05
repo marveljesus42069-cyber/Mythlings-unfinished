@@ -18,7 +18,7 @@ public final class ModEntities {
     public static final EntityType<Zombie> NULL_SOLDIER = Registry.register(
             BuiltInRegistries.ENTITY_TYPE,
             NULL_SOLDIER_KEY,
-            EntityType.Builder.of(Zombie::new, MobCategory.MONSTER)
+            EntityType.Builder.<Zombie>of((entityType, level) -> new Zombie(entityType, level), MobCategory.MONSTER)
                     .sized(0.6F, 1.95F)
                     .build(NULL_SOLDIER_KEY)
     );
