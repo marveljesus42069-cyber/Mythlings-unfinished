@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "all_the_armies",
+  "version": "${version}",
+  "name": "All The Armies",
+  "description": "Java Edition port of All The Armies V3.62 Bedrock add-on.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.allthearmies.AllTheArmies"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
