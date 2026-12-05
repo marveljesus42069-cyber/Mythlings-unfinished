@@ -139,13 +139,13 @@ public final class ArmyCommands {
     private static int countTags(ServerLevel level, String ownerTag, String unitTag) {
         int count = 0;
         for (Entity entity : level.getAllEntities()) {
-            if (entity.getTags().contains(ownerTag) && (unitTag == null || entity.getTags().contains(unitTag))) count++;
+            if (entity.hasTag(ownerTag) && (unitTag == null || entity.hasTag(unitTag))) count++;
         }
         return count;
     }
 
     private static boolean hasTagInWorld(ServerLevel level, String tag) {
-        for (Entity entity : level.getAllEntities()) if (entity.getTags().contains(tag)) return true;
+        for (Entity entity : level.getAllEntities()) if (entity.hasTag(tag)) return true;
         return false;
     }
 }
