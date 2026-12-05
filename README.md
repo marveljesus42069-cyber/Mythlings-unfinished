@@ -1,6 +1,6 @@
-# All The Armies — Fabric 26.2
+# Unstableunits — Fabric 26.2
 
-This repository is the Java Edition port of the Bedrock add-on **All The Armies V3.62**.
+Unstableunits is a large-scale army and faction mod for Minecraft Java Edition.
 
 Target:
 - Minecraft Java 26.2
@@ -8,7 +8,7 @@ Target:
 - Fabric API 0.161.0+26.2
 - Java 25
 
-The Bedrock pack contains custom entity definitions, item definitions, loot tables, structures, scripts, textures, models, and AI. These systems must be translated into Java/Fabric equivalents; Bedrock JSON and Script API files cannot be loaded directly by Fabric.
+The original Bedrock add-on source contains custom entity definitions, item definitions, loot tables, structures, scripts, textures, models, and AI. These systems must be translated into Java/Fabric equivalents; Bedrock JSON and Script API files cannot be loaded directly by Fabric.
 
 ## Porting stages
 1. Establish a clean Fabric 26.2 build.
@@ -17,3 +17,9 @@ The Bedrock pack contains custom entity definitions, item definitions, loot tabl
 4. Port additional factions, equipment, weapons, structures, and visuals in groups.
 
 Every stage should compile before expanding the port.
+
+## Current prototype
+- The Fabric mod loads and builds for Java 26.2.
+- `/unstableunits summon <null|general|commander|wraith> <amount>` is available.
+- `/unstableunits named <elytra|spoke|jamato|slicee|shelldon|all>` is available.
+- Summons currently use temporary iron-golem stand-ins. They are not yet the original custom units.
