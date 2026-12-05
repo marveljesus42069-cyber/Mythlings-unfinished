@@ -24,11 +24,11 @@ public final class ArmyCommands {
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-            dispatcher.register(literal("allthearmies")
+            dispatcher.register(literal("unstableunits")
                 .then(literal("help").executes(context -> {
                     context.getSource().sendSuccess(() -> Component.literal(
-                        "All The Armies: /allthearmies summon <null|general|commander|wraith> <amount>; " +
-                        "or /allthearmies named <elytra|spoke|jamato|slicee|shelldon|all>. " +
+                        "Unstableunits: /unstableunits summon <null|general|commander|wraith> <amount>; " +
+                        "or /unstableunits named <elytra|spoke|jamato|slicee|shelldon|all>. " +
                         "There is no unit-count limit; named characters remain unique."
                     ), false);
                     return 1;
