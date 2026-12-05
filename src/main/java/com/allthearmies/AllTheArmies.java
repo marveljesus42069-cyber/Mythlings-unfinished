@@ -14,6 +14,6 @@ public final class AllTheArmies implements ModInitializer {
     public void onInitialize() {
         ModItems.initialize();
         ArmyCommands.register();
-        LOGGER.info("All The Armies V3.62 Java port is starting.");
+        LOGGER.info("Unstableunits is starting.");
     }
 }
