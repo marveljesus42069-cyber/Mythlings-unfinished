@@ -103,14 +103,12 @@ public final class ArmyCommands {
     }
 
     private static int summonOneNamed(ServerPlayer player, String key, String name) {
-        String uniqueTag = "all_the_armies_named_" + key;
-        if (hasTagInWorld(player.serverLevel(), uniqueTag)) {
+        if (hasNamedEntity(player.serverLevel(), name)) {
             player.sendSystemMessage(Component.literal(name + " already exists in this dimension (only one at a time)."));
             return 0;
         }
         Entity entity = createGuardian(player, name);
         if (entity == null) return 0;
-        entity.addTag(uniqueTag);
         return 1;
     }
 
@@ -140,8 +138,11 @@ public final class ArmyCommands {
         return level.addFreshEntity(entity) ? entity : null;
     }
 
-    private static boolean hasTagInWorld(ServerLevel level, String tag) {
-        for (Entity entity : level.getAllEntities()) if (entity.hasTag(tag)) return true;
+    private static boolean hasNamedEntity(ServerLevel level, String name) {
+        for (Entity entity : level.getAllEntities()) {
+            Component customName = entity.getCustomName();
+            if (customName != null && customName.getString().equals(name)) return true;
+        }
         return false;
     }
 }
