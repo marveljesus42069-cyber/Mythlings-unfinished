@@ -1,5 +1,6 @@
 package com.allthearmies;
 
+import com.allthearmies.command.ArmyCommands;
 import com.allthearmies.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ public final class AllTheArmies implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.initialize();
+        ArmyCommands.register();
         LOGGER.info("All The Armies V3.62 Java port is starting.");
     }
 }
