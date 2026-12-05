@@ -69,10 +69,6 @@ public final class ArmyCommands {
             player.sendSystemMessage(Component.literal("Choose null, general, commander or wraith."));
             return 0;
         }
-        if (normalized.startsWith("commander") && amount > MAX_COMMANDERS) {
-            player.sendSystemMessage(Component.literal("The original summon menu allows up to 27 Commanders at once."));
-            return 0;
-        }
         int spawned = spawn(player, display, amount);
         player.sendSystemMessage(Component.literal("The Null Legion answers your call: " + spawned + " " + display + (spawned == 1 ? "" : "s") + "."));
         return spawned;
