@@ -2,9 +2,7 @@ package com.allthearmies.item;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -25,12 +23,12 @@ public final class TotemOfNullItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
-        // Temporary Java prototype until the original custom Null entity and AI are ported.
-        EntityType<?> guardianType = BuiltInRegistries.ENTITY_TYPE.get(GOLEM_ID);
+        // Temporary prototype: the original Bedrock Null mob and its custom AI are a separate porting stage.
+        EntityType<?> guardianType = BuiltInRegistries.ENTITY_TYPE.get(GOLEM_ID)
+                .orElseThrow(() -> new IllegalStateException("Missing iron golem entity type"))
+                .value();
         BlockPos origin = player.blockPosition().relative(player.getDirection(), 2);
         int[][] offsets = {{0, 0}, {-2, 0}, {2, 0}};
         int spawned = 0;
@@ -39,11 +37,10 @@ public final class TotemOfNullItem extends Item {
             BlockPos pos = origin.offset(offset[0], 0, offset[1]);
             Entity guardian = guardianType.create(level, EntitySpawnReason.TRIGGERED);
             if (guardian == null) continue;
-
             guardian.setCustomName(net.minecraft.network.chat.Component.literal("Null Legion Guardian"));
             guardian.setCustomNameVisible(true);
-            guardian.moveTo(pos, player.getYRot(), 0.0F);
-
+            guardian.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            guardian.setYRot(player.getYRot());
             if (level.addFreshEntity(guardian)) spawned++;
         }
 
@@ -54,7 +51,6 @@ public final class TotemOfNullItem extends Item {
                     "The Null Legion answers your call. " + spawned + " guardians summoned."
             ));
         }
-
         return InteractionResult.SUCCESS;
     }
 }
