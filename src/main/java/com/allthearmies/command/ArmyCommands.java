@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -92,7 +93,7 @@ public final class ArmyCommands {
         };
         for (int i = 0; i < icons.length; i++) {
             ItemStack stack = new ItemStack(icons[i]);
-            stack.setHoverName(Component.literal(labels[i]));
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal(labels[i]));
             container.setItem(i, stack);
         }
         return container;
@@ -107,7 +108,7 @@ public final class ArmyCommands {
         }
 
         @Override
-        public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        public void clicked(int slotId, int button, ContainerInput clickType, Player player) {
             if (slotId >= 0 && slotId < 9 && player == owner) {
                 switch (slotId) {
                     case 0 -> spawn(owner, "Null", profileFor("null"), 1);
