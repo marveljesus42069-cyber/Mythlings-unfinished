@@ -17,8 +17,6 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public final class ArmyCommands {
-    private static final int MAX_TOTAL_PER_COMMAND = 100;
-    private static final int MAX_COMMANDERS = 27;
     private static final Identifier TEMPORARY_GUARDIAN =
             Identifier.fromNamespaceAndPath("minecraft", "iron_golem");
 
@@ -29,15 +27,15 @@ public final class ArmyCommands {
             dispatcher.register(literal("allthearmies")
                 .then(literal("help").executes(context -> {
                     context.getSource().sendSuccess(() -> Component.literal(
-                        "All The Armies: /allthearmies summon <null|general|commander|wraith> <amount 1-100>; " +
+                        "All The Armies: /allthearmies summon <null|general|commander|wraith> <amount>; " +
                         "or /allthearmies named <elytra|spoke|jamato|slicee|shelldon|all>. " +
-                        "The original summon menu allows up to 100 units total per summon and up to 27 Commanders."
+                        "There is no unit-count limit; named characters remain unique."
                     ), false);
                     return 1;
                 }))
                 .then(literal("summon")
                     .then(argument("unit", StringArgumentType.word())
-                        .then(argument("amount", IntegerArgumentType.integer(1, MAX_TOTAL_PER_COMMAND))
+                        .then(argument("amount", IntegerArgumentType.integer(1))
                             .executes(context -> summon(
                                 context.getSource().getPlayerOrException(),
                                 StringArgumentType.getString(context, "unit"),
