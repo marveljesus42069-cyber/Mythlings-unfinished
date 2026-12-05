@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "all_the_armies",
   "version": "${version}",
-  "name": "All The Armies",
-  "description": "Java Edition port of All The Armies V3.62 Bedrock add-on.",
+  "name": "Unstableunits",
+  "description": "A large-scale army and faction mod for Minecraft Java 26.2.",
   "environment": "*",
   "entrypoints": {
     "main": ["com.allthearmies.AllTheArmies"]
