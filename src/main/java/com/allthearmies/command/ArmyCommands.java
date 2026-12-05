@@ -10,9 +10,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +44,10 @@ public final class ArmyCommands {
                     ), false);
                     return 1;
                 }))
+                .then(literal("menu").executes(context -> {
+                    openSummonMenu(context.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(literal("summon")
                     .then(argument("unit", StringArgumentType.word())
                         .then(argument("amount", IntegerArgumentType.integer(1))
@@ -58,6 +69,63 @@ public final class ArmyCommands {
                 )
             )
         );
+    }
+
+    public static void openSummonMenu(ServerPlayer player) {
+        player.openMenu(new SimpleMenuProvider(
+                (id, inventory, ignored) -> new NullSummonMenu(id, inventory, player),
+                Component.literal("Summon Null")
+        ));
+    }
+
+    private static SimpleContainer createMenuItems() {
+        SimpleContainer container = new SimpleContainer(9);
+        net.minecraft.world.item.Item[] icons = {
+                Items.NETHERITE_SWORD, Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE,
+                Items.MACE, Items.ELYTRA, Items.PLAYER_HEAD, Items.GOLDEN_APPLE,
+                Items.DIAMOND_SWORD, Items.SHIELD
+        };
+        String[] labels = {
+                "Summon Null", "Summon General", "Summon Commander", "Summon Wraith",
+                "Summon Elytra Commander", "Summon SpokeIsHere", "Summon JamatoP",
+                "Summon _slicee", "Summon _Shelldon"
+        };
+        for (int i = 0; i < icons.length; i++) {
+            ItemStack stack = new ItemStack(icons[i]);
+            stack.setHoverName(Component.literal(labels[i]));
+            container.setItem(i, stack);
+        }
+        return container;
+    }
+
+    private static final class NullSummonMenu extends ChestMenu {
+        private final ServerPlayer owner;
+
+        private NullSummonMenu(int id, Inventory inventory, ServerPlayer owner) {
+            super(MenuType.GENERIC_9x1, id, inventory, createMenuItems(), 1);
+            this.owner = owner;
+        }
+
+        @Override
+        public void clicked(int slotId, int button, ClickType clickType, Player player) {
+            if (slotId >= 0 && slotId < 9 && player == owner) {
+                switch (slotId) {
+                    case 0 -> spawn(owner, "Null", profileFor("null"), 1);
+                    case 1 -> spawn(owner, "General", profileFor("general"), 1);
+                    case 2 -> spawn(owner, "Commander", profileFor("commander"), 1);
+                    case 3 -> spawn(owner, "Wraith", profileFor("wraith"), 1);
+                    case 4 -> summonOneNamed(owner, "_________", profileFor("elytra"));
+                    case 5 -> summonOneNamed(owner, "SpokeIsHere", profileFor("spoke"));
+                    case 6 -> summonOneNamed(owner, "JamatoP", profileFor("jamato"));
+                    case 7 -> summonOneNamed(owner, "_slicee", profileFor("slicee"));
+                    case 8 -> summonOneNamed(owner, "_Shelldon", profileFor("shelldon"));
+                    default -> { }
+                }
+                owner.closeContainer();
+                return;
+            }
+            super.clicked(slotId, button, clickType, player);
+        }
     }
 
     private static int summon(ServerPlayer player, String unit, int amount) {
