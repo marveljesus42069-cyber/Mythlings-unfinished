@@ -103,7 +103,7 @@ public final class ArmyCommands {
     }
 
     private static int summonOneNamed(ServerPlayer player, String key, String name) {
-        if (hasNamedEntity(player.serverLevel(), name)) {
+        if (hasNamedEntity((ServerLevel) player.level(), name)) {
             player.sendSystemMessage(Component.literal(name + " already exists in this dimension (only one at a time)."));
             return 0;
         }
@@ -127,8 +127,7 @@ public final class ArmyCommands {
             .orElseThrow(() -> new IllegalStateException("Missing temporary guardian entity type"))
             .value();
         BlockPos origin = player.blockPosition().relative(player.getDirection(), 3);
-        int index = level.getAllEntities().size() % 8;
-        double angle = index * (Math.PI / 4.0);
+        double angle = Math.random() * Math.PI * 2.0;
         Entity entity = type.create(level, EntitySpawnReason.TRIGGERED);
         if (entity == null) return null;
         entity.setCustomName(Component.literal(name));
