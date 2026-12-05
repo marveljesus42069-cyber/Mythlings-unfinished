@@ -7,19 +7,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.server.level.ServerLevel;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public final class ArmyCommands {
-    private static final int MAX_PER_SUMMON = 100;
-    private static final int MAX_TOTAL_OWNED = 100;
-    private static final Identifier GOLEM_ID = Identifier.fromNamespaceAndPath("minecraft", "iron_golem");
+    private static final int MAX_TOTAL_PER_COMMAND = 100;
+    private static final int MAX_COMMANDERS = 27;
+    private static final Identifier TEMPORARY_GUARDIAN =
+            Identifier.fromNamespaceAndPath("minecraft", "iron_golem");
 
     private ArmyCommands() {}
 
@@ -28,14 +29,15 @@ public final class ArmyCommands {
             dispatcher.register(literal("allthearmies")
                 .then(literal("help").executes(context -> {
                     context.getSource().sendSuccess(() -> Component.literal(
-                        "All The Armies: /allthearmies summon <null|general|commander|wraith> <1-100> " +
-                        "or /allthearmies named <elytra|spoke|jamato|slicee|shelldon>"
+                        "All The Armies: /allthearmies summon <null|general|commander|wraith> <amount 1-100>; " +
+                        "or /allthearmies named <elytra|spoke|jamato|slicee|shelldon|all>. " +
+                        "The original summon menu allows up to 100 units total per summon and up to 27 Commanders."
                     ), false);
                     return 1;
                 }))
                 .then(literal("summon")
                     .then(argument("unit", StringArgumentType.word())
-                        .then(argument("amount", IntegerArgumentType.integer(1, MAX_PER_SUMMON))
+                        .then(argument("amount", IntegerArgumentType.integer(1, MAX_TOTAL_PER_COMMAND))
                             .executes(context -> summon(
                                 context.getSource().getPlayerOrException(),
                                 StringArgumentType.getString(context, "unit"),
@@ -69,79 +71,73 @@ public final class ArmyCommands {
             player.sendSystemMessage(Component.literal("Choose null, general, commander or wraith."));
             return 0;
         }
-        int spawned = spawn(player, display, normalized, amount);
+        if (normalized.startsWith("commander") && amount > MAX_COMMANDERS) {
+            player.sendSystemMessage(Component.literal("The original summon menu allows up to 27 Commanders at once."));
+            return 0;
+        }
+        int spawned = spawn(player, display, amount);
         player.sendSystemMessage(Component.literal("The Null Legion answers your call: " + spawned + " " + display + (spawned == 1 ? "" : "s") + "."));
         return spawned;
     }
 
     private static int summonNamed(ServerPlayer player, String character) {
         String normalized = character.toLowerCase();
-        String name = switch (normalized) {
-            case "elytra" -> "_________";
-            case "spoke" -> "SpokeIsHere";
-            case "jamato" -> "JamatoP";
-            case "slicee" -> "_slicee";
-            case "shelldon" -> "_Shelldon";
-            default -> null;
+        String[][] named = {
+            {"elytra", "_________"},
+            {"spoke", "SpokeIsHere"},
+            {"jamato", "JamatoP"},
+            {"slicee", "_slicee"},
+            {"shelldon", "_Shelldon"}
         };
-        if (name == null) {
-            player.sendSystemMessage(Component.literal("Named characters: elytra, spoke, jamato, slicee, shelldon."));
-            return 0;
+        if (normalized.equals("all")) {
+            int total = 0;
+            for (String[] entry : named) total += summonOneNamed(player, entry[0], entry[1]);
+            player.sendSystemMessage(Component.literal("Named Null characters summoned: " + total + " of 5."));
+            return total;
         }
-        String uniqueTag = "all_the_armies_named_" + normalized;
+        for (String[] entry : named) {
+            if (entry[0].equals(normalized)) return summonOneNamed(player, entry[0], entry[1]);
+        }
+        player.sendSystemMessage(Component.literal("Named characters: elytra, spoke, jamato, slicee, shelldon, all."));
+        return 0;
+    }
+
+    private static int summonOneNamed(ServerPlayer player, String key, String name) {
+        String uniqueTag = "all_the_armies_named_" + key;
         if (hasTagInWorld(player.serverLevel(), uniqueTag)) {
-            player.sendSystemMessage(Component.literal(name + " already exists in this dimension."));
+            player.sendSystemMessage(Component.literal(name + " already exists in this dimension (only one at a time)."));
             return 0;
         }
-        int spawned = spawn(player, name, "named_" + normalized, 1);
-        player.sendSystemMessage(Component.literal(spawned == 1 ? name + " answers your call." : name + " could not be summoned."));
+        Entity entity = createGuardian(player, name);
+        if (entity == null) return 0;
+        entity.addTag(uniqueTag);
+        return 1;
+    }
+
+    private static int spawn(ServerPlayer player, String name, int amount) {
+        int spawned = 0;
+        for (int i = 0; i < amount; i++) {
+            Entity entity = createGuardian(player, name);
+            if (entity != null) spawned++;
+        }
         return spawned;
     }
 
-    private static int spawn(ServerPlayer player, String name, String unitKey, int amount) {
+    private static Entity createGuardian(ServerPlayer player, String name) {
         ServerLevel level = player.serverLevel();
-        String ownerTag = "all_the_armies_owner_" + player.getUUID();
-        String unitTag = "all_the_armies_unit_" + unitKey;
-        int owned = countTags(level, ownerTag, null);
-        int ofType = countTags(level, ownerTag, unitTag);
-        int allowed = Math.min(amount, Math.min(MAX_TOTAL_OWNED - owned, MAX_PER_SUMMON - ofType));
-        if (allowed <= 0) {
-            player.sendSystemMessage(Component.literal("Your army limit has been reached (100 total, 100 per unit type)."));
-            return 0;
-        }
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(GOLEM_ID)
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(TEMPORARY_GUARDIAN)
             .orElseThrow(() -> new IllegalStateException("Missing temporary guardian entity type"))
             .value();
         BlockPos origin = player.blockPosition().relative(player.getDirection(), 3);
-        int spawned = 0;
-        for (int i = 0; i < allowed; i++) {
-            int ring = i / 8;
-            double angle = (i % 8) * (Math.PI / 4.0);
-            int dx = (int) Math.round(Math.cos(angle) * (2 + ring * 1.5));
-            int dz = (int) Math.round(Math.sin(angle) * (2 + ring * 1.5));
-            Entity entity = type.create(level, EntitySpawnReason.TRIGGERED);
-            if (entity == null) continue;
-            entity.setCustomName(Component.literal(name));
-            entity.setCustomNameVisible(true);
-            entity.addTag(ownerTag);
-            entity.addTag(unitTag);
-            if (unitKey.startsWith("named_")) entity.addTag("all_the_armies_" + unitKey);
-            entity.setPos(origin.getX() + dx + 0.5, origin.getY(), origin.getZ() + dz + 0.5);
-            entity.setYRot(player.getYRot());
-            if (level.addFreshEntity(entity)) spawned++;
-        }
-        if (allowed < amount) {
-            player.sendSystemMessage(Component.literal("Summoned " + spawned + "; your army limit prevented the remaining " + (amount - spawned) + "."));
-        }
-        return spawned;
-    }
-
-    private static int countTags(ServerLevel level, String ownerTag, String unitTag) {
-        int count = 0;
-        for (Entity entity : level.getAllEntities()) {
-            if (entity.hasTag(ownerTag) && (unitTag == null || entity.hasTag(unitTag))) count++;
-        }
-        return count;
+        int index = level.getAllEntities().size() % 8;
+        double angle = index * (Math.PI / 4.0);
+        Entity entity = type.create(level, EntitySpawnReason.TRIGGERED);
+        if (entity == null) return null;
+        entity.setCustomName(Component.literal(name));
+        entity.setCustomNameVisible(true);
+        entity.setPos(origin.getX() + Math.cos(angle) * 2.5 + 0.5, origin.getY(), origin.getZ() + Math.sin(angle) * 2.5 + 0.5);
+        entity.setYRot(player.getYRot());
+        return level.addFreshEntity(entity) ? entity : null;
     }
 
     private static boolean hasTagInWorld(ServerLevel level, String tag) {
