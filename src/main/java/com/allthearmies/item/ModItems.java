@@ -1,13 +1,11 @@
 package com.allthearmies.item;
 
 import com.allthearmies.AllTheArmies;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 
 public final class ModItems {
@@ -23,7 +21,6 @@ public final class ModItems {
     private ModItems() {}
 
     public static void initialize() {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-                .register(entries -> entries.accept(TOTEM_OF_NULL));
+        // Registered as a real item; creative-tab integration will be added with the 26.2 UI port.
     }
 }
