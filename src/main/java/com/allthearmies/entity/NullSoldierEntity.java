@@ -8,6 +8,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.level.Level;
 
 public final class NullSoldierEntity extends Zombie {
@@ -17,16 +18,18 @@ public final class NullSoldierEntity extends Zombie {
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        // Null Legion soldiers never attack one another.
         if (target instanceof NullSoldierEntity) return false;
 
         if (target instanceof Player player) {
-            if (player.getTags().contains("NullAlly")) return false;
+            PlayerTeam myTeam = getTeam();
+            PlayerTeam theirTeam = player.getTeam();
 
-            for (String tag : getTags()) {
-                if (tag.startsWith("unstableunits_owner_") && player.getTags().contains(tag)) {
-                    return false;
-                }
-            }
+            // Owners are placed on the same private scoreboard team as their soldiers.
+            if (myTeam != null && myTeam == theirTeam) return false;
+
+            // Players can opt into the original NullAlly protection using a scoreboard team.
+            if (theirTeam != null && "NullAlly".equalsIgnoreCase(theirTeam.getName())) return false;
 
             if (carriesNullTotem(player)) return false;
         }
@@ -35,13 +38,11 @@ public final class NullSoldierEntity extends Zombie {
     }
 
     private static boolean carriesNullTotem(Player player) {
-        for (ItemStack stack : player.getInventory().items) {
-            if (isNullTotem(stack)) return true;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (isNullTotem(inventory.getItem(i))) return true;
         }
-        for (ItemStack stack : player.getInventory().offhand) {
-            if (isNullTotem(stack)) return true;
-        }
-        return false;
+        return isNullTotem(player.getOffhandItem());
     }
 
     private static boolean isNullTotem(ItemStack stack) {
