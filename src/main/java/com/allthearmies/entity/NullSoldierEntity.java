@@ -47,7 +47,9 @@ public final class NullSoldierEntity extends Zombie {
     private static boolean isNullTotem(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (stack.is(ModItems.TOTEM_OF_NULL)) return true;
-        return stack.is(Items.TOTEM_OF_UNDYING)
-                && (stack.has(DataComponents.CUSTOM_NAME) || stack.has(DataComponents.ENCHANTMENTS));
+        if (!stack.is(Items.TOTEM_OF_UNDYING)) return false;
+        if (stack.has(DataComponents.ENCHANTMENTS)) return true;
+        var customName = stack.get(DataComponents.CUSTOM_NAME);
+        return customName != null && customName.getString().toLowerCase().contains("totem of null");
     }
 }
