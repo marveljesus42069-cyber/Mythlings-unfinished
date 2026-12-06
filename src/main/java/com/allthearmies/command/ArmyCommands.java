@@ -212,9 +212,14 @@ public final class ArmyCommands {
 
         entity.setCustomName(Component.literal(name));
         entity.setCustomNameVisible(true);
-        String ownerTag = "unstableunits_owner_" + player.getUUID().toString().replace("-", "");
-        player.addTag(ownerTag);
-        entity.addTag(ownerTag);
+        // Put the owner and their soldiers on a private scoreboard team so the
+        // soldier's vanilla targeting logic recognises its owner as an ally.
+        String ownerTeamName = "uu" + player.getUUID().toString().replace("-", "").substring(0, 14);
+        var scoreboard = level.getScoreboard();
+        var ownerTeam = scoreboard.getPlayerTeam(ownerTeamName);
+        if (ownerTeam == null) ownerTeam = scoreboard.addPlayerTeam(ownerTeamName);
+        scoreboard.addPlayerToTeam(player.getScoreboardName(), ownerTeam);
+        scoreboard.addPlayerToTeam(entity.getScoreboardName(), ownerTeam);
         entity.setPersistenceRequired();
 
         var maxHealth = entity.getAttribute(Attributes.MAX_HEALTH);
