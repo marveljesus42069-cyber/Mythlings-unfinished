@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+
 
 public final class ModEntities {
     public static final ResourceKey<EntityType<?>> NULL_SOLDIER_KEY =
@@ -18,7 +18,7 @@ public final class ModEntities {
     public static final EntityType<Zombie> NULL_SOLDIER = Registry.register(
             BuiltInRegistries.ENTITY_TYPE,
             NULL_SOLDIER_KEY,
-            EntityType.Builder.<Zombie>of((entityType, level) -> new Zombie(entityType, level), MobCategory.MONSTER)
+            EntityType.Builder.<NullSoldierEntity>of(NullSoldierEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F)
                     .build(NULL_SOLDIER_KEY)
     );
