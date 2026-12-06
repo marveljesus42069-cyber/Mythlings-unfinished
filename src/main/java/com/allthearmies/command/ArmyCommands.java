@@ -212,6 +212,9 @@ public final class ArmyCommands {
 
         entity.setCustomName(Component.literal(name));
         entity.setCustomNameVisible(true);
+        String ownerTag = "unstableunits_owner_" + player.getUUID().toString().replace("-", "");
+        player.addTag(ownerTag);
+        entity.addTag(ownerTag);
         entity.setPersistenceRequired();
 
         var maxHealth = entity.getAttribute(Attributes.MAX_HEALTH);
