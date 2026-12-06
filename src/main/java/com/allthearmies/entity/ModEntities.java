@@ -15,7 +15,7 @@ public final class ModEntities {
             ResourceKey.create(Registries.ENTITY_TYPE,
                     Identifier.fromNamespaceAndPath(AllTheArmies.MOD_ID, "null_soldier"));
 
-    public static final EntityType<Zombie> NULL_SOLDIER = Registry.register(
+    public static final EntityType<NullSoldierEntity> NULL_SOLDIER = Registry.register(
             BuiltInRegistries.ENTITY_TYPE,
             NULL_SOLDIER_KEY,
             EntityType.Builder.<NullSoldierEntity>of(NullSoldierEntity::new, MobCategory.MONSTER)
