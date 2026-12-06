@@ -2,6 +2,7 @@ package com.allthearmies.entity;
 
 import com.allthearmies.item.ModItems;
 import net.minecraft.core.component.DataComponents;
+import java.util.Locale;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -49,8 +50,8 @@ public final class NullSoldierEntity extends Zombie {
         if (stack.isEmpty()) return false;
         if (stack.is(ModItems.TOTEM_OF_NULL)) return true;
         if (!stack.is(Items.TOTEM_OF_UNDYING)) return false;
-        if (stack.has(DataComponents.ENCHANTMENTS)) return true;
         var customName = stack.get(DataComponents.CUSTOM_NAME);
-        return customName != null && customName.getString().toLowerCase().contains("totem of null");
+        return customName != null
+                && customName.getString().toLowerCase(Locale.ROOT).contains("totem of null");
     }
 }
